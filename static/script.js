@@ -115,7 +115,7 @@ function createMovieCard(movie) {
 
 
     const poster =
-        posters[movie.title];
+        movie.poster_url || posters[movie.title];
 
 
     const posterHTML = poster
@@ -126,6 +126,7 @@ function createMovieCard(movie) {
                 alt="${movie.title} poster"
                 class="movie-poster"
                 loading="lazy"
+                onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'poster-fallback',textContent:'🎬 ' + movie.title}))"
             >
         `
 

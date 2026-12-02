@@ -291,7 +291,7 @@ After configuring the CognoDB connection:
 python -m database.seed
 ```
 
-This creates the required movie nodes and relationships.
+This safely upserts the curated movie nodes and relationships. It does not delete existing graph data.
 
 ---
 
@@ -388,6 +388,12 @@ Movie → Actor → Movie
 to find movies connected through common actors.
 
 ---
+
+## 🚀 Render Deployment
+
+This repository includes `render.yaml` and a `Procfile`. Create a new Web Service in Render from this GitHub repository and select the `deployment-ready-moviegraph` branch. Set `COGNODB_URI`, `COGNODB_USERNAME`, and `COGNODB_PASSWORD` in the Render Environment tab. Set `MOCK_MODE=false`. Never put credentials in Git or paste them into chat. Deploy, then confirm `/health` reports `database: CognoDB`.
+
+For a UI-only smoke test before configuring CognoDB, set `MOCK_MODE=true`; this uses the bundled catalogue and does not contact the database.
 
 ## 🚀 Future Improvements
 
