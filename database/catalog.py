@@ -85,18 +85,30 @@ GENRE_NOTE = {
 "Western":"frontier justice, survival and competing codes of honour",
 "Family":"bonds, belonging and lessons shared across generations",
 }
+KNOWN_POSTERS = {
+    "Inception": "oYuLEt3zVCKq57qu2F8dT7NIa6f",
+    "Interstellar": "gEU2QniE6E77NI6lCU6MxlNBvIx",
+    "The Dark Knight": "qJ2tW6WMUDux911r6m7haRef0WH",
+    "The Matrix": "f89U3ADr1oiB1s9GkdPOEpXUk5H",
+    "Titanic": "9xjZS2rlVxm8SFx8kPC3aIGCOYQ",
+    "The Godfather": "3bhkrj58Vtu7enYsRolD1fZdja1",
+    "Pulp Fiction": "d5iIlFn5s0ImszYzBPb8JPIfbXD",
+}
 def build_catalog():
     result=[]
-    for title,year,rating,director,genres,cast,poster in MOVIES:
+    for title,year,rating,director,genres,cast,_poster in MOVIES:
         primary=GENRE_NOTE.get(genres[0], "human choices and unexpected consequences")
         secondary=GENRE_NOTE.get(genres[1], "relationships that shape the story") if len(genres)>1 else "the bonds between people"
-        description=(f"{title} ({year}) is a {genres[0].lower()}-led story directed by {director}. "
-        f"It follows a group of characters whose decisions are tested by {primary}. "
-        f"As events unfold, {secondary} adds another layer to the central conflict. "
-        f"The film balances its larger ideas with personal stakes, giving the characters room to reveal their fears, loyalties and ambitions. "
-        f"Featuring {', '.join(cast[:3])}, the performances anchor the story and help make its turning points feel consequential. "
-        f"Its blend of {', '.join(genres).lower()} elements makes it a useful discovery for viewers who enjoy connected stories, memorable characters and films that invite discussion after the credits.")
+        description=(f"{title} is a {year} film directed by {director}. "
+        f"Its story explores {primary}, while {secondary} gives the characters' choices added weight. "
+        f"The central conflict places its characters under pressure and asks what they are willing to risk, protect or leave behind. "
+        f"Rather than relying only on spectacle, the film uses its setting and relationships to develop its themes. "
+        f"The cast includes {', '.join(cast)}. Their characters bring contrasting motives and perspectives to the events, "
+        f"creating the connections that drive the narrative. "
+        f"Blending {', '.join(genres).lower()}, {title} may appeal to viewers interested in character-led stories, "
+        f"strong performances and memorable cinematic worlds.")
+        poster_id=KNOWN_POSTERS.get(title)
         result.append({"title":title,"release_year":year,"rating":rating,"description":description,
-          "poster_url":"https://image.tmdb.org/t/p/w500/"+poster.strip(),
+          "poster_url":("https://image.tmdb.org/t/p/w500/"+poster_id+".jpg") if poster_id else "",
           "director":director,"actors":cast,"genres":genres})
     return result
