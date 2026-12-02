@@ -164,6 +164,15 @@ def internal_error(error):
 @app.route("/api/movies/<path:title>")
 def get_movie(title):
 
+    if MOCK_MODE:
+        movie = next((item for item in MOVIES if item["title"].lower() == title.lower()), None)
+        if movie is None:
+            return jsonify({"success": False, "error": "Movie not found."}), 404
+        details = MOCK_MOVIE_DETAILS[movie["title"]]
+        return jsonify({"success": True, "movie": movie,
+                        "actors": details["actors"], "directors": details["directors"],
+                        "genres": details["genres"]})
+
     try:
         with driver.session() as session:
             result = session.run(
@@ -220,21 +229,23 @@ def get_movie(title):
 def get_recommendations(title):
 
     if MOCK_MODE:
-
-        actor_recommendations = (
-            ACTOR_RECOMMENDATIONS.get(title, [])
-        )
-
-        genre_recommendations = (
-            GENRE_RECOMMENDATIONS.get(title, [])
-        )
-
-        return jsonify({
-            "success": True,
-            "by_actors": actor_recommendations,
-            "by_genres": genre_recommendations,
-            "smart": []
-        })
+        selected = next((m for m in MOVIES if m["title"].lower() == title.lower()), None)
+        if selected is None:
+            return jsonify({"success": False, "error": "Movie not found."}), 404
+        selected_actors = set(selected["actors"])
+        selected_genres = set(selected["genres"])
+        ranked = []
+        for candidate in MOVIES:
+            if candidate["title"] == selected["title"]:
+                continue
+            shared_actors = len(selected_actors.intersection(candidate["actors"]))
+            shared_genres = len(selected_genres.intersection(candidate["genres"]))
+            score = shared_actors * 3 + shared_genres * 2
+            if score:
+                ranked.append({"movie": candidate, "shared_actors": shared_actors,
+                               "shared_genres": shared_genres, "score": score})
+        ranked.sort(key=lambda item: (item["score"], item["movie"]["rating"]), reverse=True)
+        return jsonify({"success": True, "recommendations": ranked[:5]})
 
 
     try:
@@ -292,11 +303,24 @@ def page_not_found(error):
 def get_graph(title):
 
     if MOCK_MODE:
-        return jsonify({
-            "success": True,
-            "nodes": [],
-            "edges": []
-        })
+        selected = next((m for m in MOVIES if m["title"].lower() == title.lower()), None)
+        if selected is None:
+            return jsonify({"success": False, "error": "Movie not found."}), 404
+        nodes, edges = [], []
+        movie_id = "movie-" + selected["title"]
+        nodes.append({"data": {"id": movie_id, "label": selected["title"], "type": "Movie"}})
+        for person in selected["actors"]:
+            pid = "actor-" + person
+            nodes.append({"data": {"id": pid, "label": person, "type": "Actor"}})
+            edges.append({"data": {"source": pid, "target": movie_id, "label": "ACTED_IN"}})
+        director_id = "director-" + selected["director"]
+        nodes.append({"data": {"id": director_id, "label": selected["director"], "type": "Director"}})
+        edges.append({"data": {"source": director_id, "target": movie_id, "label": "DIRECTED"}})
+        for genre in selected["genres"]:
+            gid = "genre-" + genre
+            nodes.append({"data": {"id": gid, "label": genre, "type": "Genre"}})
+            edges.append({"data": {"source": movie_id, "target": gid, "label": "HAS_GENRE"}})
+        return jsonify({"success": True, "nodes": nodes, "edges": edges})
 
     try:
 
