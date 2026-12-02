@@ -133,7 +133,7 @@ async function loadMovie() {
         ).textContent =
             data.movie.description;
         const poster =
-    moviePosters[data.movie.title];
+    data.movie.poster_url || moviePosters[data.movie.title];
 
 const posterElement =
     document.getElementById("moviePoster");
@@ -142,6 +142,7 @@ const posterElement =
 if (poster) {
 
     posterElement.src = poster;
+    posterElement.onerror = () => { posterElement.style.display = "none"; };
 
     posterElement.alt =
         `${data.movie.title} poster`;
